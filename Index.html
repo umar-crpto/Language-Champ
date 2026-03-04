@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Language Champ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #16a34a;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 400px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 8px;
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #15803d;
+    }
+
+    input {
+      padding: 8px;
+      width: 80%;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .stats {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .progress-bar {
+      background: #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 20px;
+      margin-top: 10px;
+    }
+
+    .progress {
+      height: 100%;
+      background: #16a34a;
+      width: 0%;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🌍 Language Champ</h1>
+
+<div id="languageSelect" class="card">
+  <h2>Select Language</h2>
+  <button onclick="startLesson('english')">English</button>
+  <button onclick="startLesson('swahili')">Swahili</button>
+  <button onclick="startLesson('french')">French</button>
+  <button onclick="startLesson('spanish')">Spanish</button>
+  <button onclick="startLesson('luganda')">Luganda</button>
+</div>
+
+<div id="lessonCard" class="card" style="display:none;">
+  <h2 id="lessonTitle"></h2>
+  <p id="question"></p>
+  <input type="text" id="answer" placeholder="Type your answer">
+  <br>
+  <button onclick="checkAnswer()">Submit</button>
+  <p id="result"></p>
+
+  <div class="stats">
+    XP: <span id="xp">0</span><br>
+    Level: <span id="level">1</span><br>
+    Streak: <span id="streak">0</span> days
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress" id="progressBar"></div>
+  </div>
+
+  <br>
+  <button onclick="goBack()">Back</button>
+</div>
+
+<script>
+let xp = localStorage.getItem("xp") ? parseInt(localStorage.getItem("xp")) : 0;
+let streak = localStorage.getItem("streak") ? parseInt(localStorage.getItem("streak")) : 0;
+let lastVisit = localStorage.getItem("lastVisit");
+let level = Math.floor(xp / 100) + 1;
+
+let correctAnswer = "";
+let today = new Date().toDateString();
+
+document.getElementById("xp").innerText = xp;
+document.getElementById("level").innerText = level;
+document.getElementById("streak").innerText = streak;
+updateProgress();
+
+if (lastVisit !== today) {
+  streak++;
+  localStorage.setItem("streak", streak);
+  localStorage.setItem("lastVisit", today);
+}
+
+function startLesson(language) {
+  document.getElementById("languageSelect").style.display = "none";
+  document.getElementById("lessonCard").style.display = "block";
+
+  if (language === "english") {
+    document.getElementById("lessonTitle").innerText = "English Lesson";
+    document.getElementById("question").innerText = "Translate: Bonjour";
+    correctAnswer = "hello";
+  }
+
+  if (language === "swahili") {
+    document.getElementById("lessonTitle").innerText = "Swahili Lesson";
+    document.getElementById("question").innerText = "Translate: Hello";
+    correctAnswer = "jambo";
+  }
+
+  if (language === "french") {
+    document.getElementById("lessonTitle").innerText = "French Lesson";
+    document.getElementById("question").innerText = "Translate: Hello";
+    correctAnswer = "bonjour";
+  }
+
+  if (language === "spanish") {
+    document.getElementById("lessonTitle").innerText = "Spanish Lesson";
+    document.getElementById("question").innerText = "Translate: Hello";
+    correctAnswer = "hola";
+  }
+
+  if (language === "luganda") {
+    document.getElementById("lessonTitle").innerText = "Luganda Lesson";
+    document.getElementById("question").innerText = "Translate: Hello";
+    correctAnswer = "ki kati";
+  }
+}
+
+function checkAnswer() {
+  let userAnswer = document.getElementById("answer").value.toLowerCase();
+  let result = document.getElementById("result");
+
+  if (userAnswer === correctAnswer) {
+    result.innerText = "✅ Correct!";
+    xp += 10;
+    level = Math.floor(xp / 100) + 1;
+
+    localStorage.setItem("xp", xp);
+    localStorage.setItem("level", level);
+
+  } else {
+    result.innerText = "❌ Try again!";
+  }
+
+  document.getElementById("xp").innerText = xp;
+  document.getElementById("level").innerText = level;
+  updateProgress();
+}
+
+function updateProgress() {
+  let progressPercent = xp % 100;
+  document.getElementById("progressBar").style.width = progressPercent + "%";
+}
+
+function goBack() {
+  document.getElementById("lessonCard").style.display = "none";
+  document.getElementById("languageSelect").style.display = "block";
+}
+</script>
+
+</body>
+</html>
